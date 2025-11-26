@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <title>Nagging Chatbot – Groq API</title>
+    <style>
+        body {
+            font-family: cursive;
+            background: #f6f6f6;
+            padding: 20px;
+        }
+        #container {
+            width: 500px;
+            margin: 0 auto;
+            margin-top: 60px;
+            background: #ada87e;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,85%);
+        }
+        textarea, input {
+            width: 95%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #aaa;
+            margin-bottom: 10px;
+        }
+        #response {
+            white-space: pre-wrap;
+            background: #fafafa;
+            padding: 12px;
+            border-left: 4px solid #888;
+            margin-top: 15px;
+            border-radius: 6px;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            background: #1f2227;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #3867d6;
+        }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <h2>Nagging Chatbot</h2>
+
+    <textarea id="userInput" rows="4" placeholder="Type your message..."></textarea>
+    
+    <button onclick="sendMessage()">Ask the Chatbot</button>
+
+    <h3>Response:</h3>
+    <div id="response">No response yet.</div>
+</div>
+
+<script>
+function sendMessage() {
+    const message = document.getElementById("userInput").value;
+    const responseBox = document.getElementById("response");
+
+    if (!message.trim()) {
+        responseBox.textContent = "Please enter a message before sending.";
+        return;
+    }
+
+    responseBox.textContent = "Thinking... (probably complaining too)";
+
+    fetch("http://127.0.0.1:5000/ask", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: message })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.ok) {
+            responseBox.innerHTML = marked.parse(data.assistant_text);
+        } else {
+            responseBox.textContent = "Error: " + (data.error || "Unknown error");
+        }
+    })
+
+    .catch(err => {
+        responseBox.textContent = "Network error: " + err;
+    });
+}
+</script>
+
+</body>
+</html>
