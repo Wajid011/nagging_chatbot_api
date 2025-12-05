@@ -50,7 +50,7 @@
 <body>
 
 <div id="container">
-    <h2>Nagging Chatbot</h2>
+    <h2>Nagging Chatbot - by Wajid Ali</h2>
 
     <textarea id="userInput" rows="4" placeholder="Type your message..."></textarea>
     
@@ -72,13 +72,12 @@ function sendMessage() {
 
     responseBox.textContent = "Thinking... (probably complaining too)";
 
-    fetch("http://127.0.0.1:5000/ask", {
+    fetch("/ask", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: message })
     })
+
     .then(res => res.json())
     .then(data => {
         if (data.ok) {
